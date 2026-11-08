@@ -54,7 +54,9 @@ carry any- and all-repetition coverage. The measurement used a 10s observation
 deadline to avoid censoring tail latency; a 1s run produced 224 timeouts and was
 discarded. At the gate's default 1s deadline those observations fall back to
 the judge, so the production fast path can only be less available, never less
-safe.
+safe. The runner's recommended cutoff is evidence for a future decision, not a
+proposed setting; the compiled `0.85` remains the gate cutoff, and lowering it
+requires a separate decision with new evidence.
 
 The previous record is Cake ADR 034 run `1790024080`, measured on 2026-09-22
 against the shipped request text after issue #613:
