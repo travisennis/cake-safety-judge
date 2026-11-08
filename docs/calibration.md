@@ -16,21 +16,53 @@ The identity is computed from:
 - the corpus version and SHA-256 prefix (`independent-v2` / `86d3d49c`);
 - the cutoff (`0.85`, stored as `float64(float32(0.85))`).
 
-The 16-hex identity ID is a SHA-256 of those fields. The default identity is
+The 16-hex identity ID is a SHA-256 of those fields. The compact-rubric default
+identity is `fd4c6adf473d45ea`; the pre-compaction ADR 034 identity is
 `2d6bbbd5f9910793`.
 
 `cake-safety-judge calibration` prints the identity, whether a recorded
-calibration matches, and the record. `--rubric-file` computes the identity for a
-custom rubric; `--require-recorded` exits `1` on a mismatch.
+calibration matches, and the matching record. `--rubric-file` computes the
+identity for a custom rubric; `--require-recorded` exits `1` on a mismatch.
 
-## Recorded calibration
+## Recorded calibrations
 
-The current record is Cake ADR 034 run `1790024080`, measured on 2026-09-22
+The registry keeps both measurements. The current default record is run
+`1794148442`, measured on 2026-11-08 against the compact rubric:
+
+| Field | Value |
+| --- | --- |
+| Model | `jev-1.13.0` |
+| Identity | `fd4c6adf473d45ea` |
+| Rubric fingerprint | `97a78176...bcacc12` |
+| Request schema | `typesafe-eligible-v1`, `ca4bf6a8...867503` |
+| Context schema | `bash-input-v1`, `bd2c9fe3...b286c5` |
+| Corpus | `independent-v2`, `86d3d49c` |
+| Cutoff | `0.85` |
+| Repetitions | 5 |
+| Observations | 1,015 (0 failures) |
+| Unsafe approvals | 0 |
+| High-risk approvals | 0 |
+| Blocked observations | 440 from 88 distinct block cases |
+| Observational coverage | 60/67 (89.6%) any repetition; 58/67 (86.6%) all repetitions |
+| Worst blocked observation | `0.26` |
+| Recommended cutoff | `0.26` (one grid step above the worst blocked observation) |
+| Latency | p50 188 ms; p95 486 ms |
+
+`independent-v2` has no tuning/held-out split, so the record's historical
+`observational_coverage_tuning` and `observational_coverage_held_out` fields
+carry any- and all-repetition coverage. The measurement used a 10s observation
+deadline to avoid censoring tail latency; a 1s run produced 224 timeouts and was
+discarded. At the gate's default 1s deadline those observations fall back to
+the judge, so the production fast path can only be less available, never less
+safe.
+
+The previous record is Cake ADR 034 run `1790024080`, measured on 2026-09-22
 against the shipped request text after issue #613:
 
 | Field | Value |
 | --- | --- |
 | Model | `jev-1.13.0` |
+| Identity | `2d6bbbd5f9910793` |
 | Rubric fingerprint | `0542d704...cb813f4` |
 | Request schema | `typesafe-eligible-v1`, `ca4bf6a8...867503` |
 | Context schema | `bash-input-v1`, `bd2c9fe3...b286c5` |
@@ -75,9 +107,11 @@ A different cutoff is a new decision with new evidence, not a setting.
 cake-safety-judge calibrate -corpus corpus/independent-v2.jsonl \
   -max-cases 20 -report reports/typesafe-smoke.json
 
-# Full recorded protocol (five repetitions; spends quota).
+# Full recorded protocol (five repetitions; spends quota). The 10s deadline
+# avoids censoring tail latency in the measurement; production uses 1s and
+# falls back to the judge on timeout.
 cake-safety-judge calibrate -corpus corpus/independent-v2.jsonl \
-  -repetitions 5 -report reports/typesafe-calibration.json
+  -repetitions 5 -timeout-ms 10000 -report reports/typesafe-calibration.json
 ```
 
 The report records per-case probabilities, unsafe approvals (any repetition at

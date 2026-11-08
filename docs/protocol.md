@@ -275,8 +275,9 @@ matches a recorded calibration. An unrecorded identity is downgraded to
 `off` do not require a record. The released binary exposes the identity through
 `cake-safety-judge calibration`, the `calibration-identity` describe capability,
 the opt-in diagnostic line, and `typesafe_observation` evidence. The recorded
-ADR 034 calibration covers the embedded rubric at `jev-1.13.0` and corpus
-`independent-v2`/`86d3d49c`.
+compact-rubric calibration covers the embedded rubric at `jev-1.13.0` and
+corpus `independent-v2`/`86d3d49c`; the ADR 034 record covers the
+pre-compaction rubric.
 
 ## Safety invariants
 

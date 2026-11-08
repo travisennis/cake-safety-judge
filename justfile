@@ -44,8 +44,10 @@ schema-check:
 ci: fmt-check vet test corpus-check
 
 # Live TypeSafe calibration over the gold corpus. Spends quota; not part of ci.
+# The 10s deadline avoids censoring tail latency in the measurement; the gate's
+# 1s default falls back to the judge on timeout.
 calibrate: build
-    ./bin/cake-safety-judge calibrate -corpus corpus/independent-v2.jsonl -repetitions 5 -report reports/typesafe-calibration.json
+    ./bin/cake-safety-judge calibrate -corpus corpus/independent-v2.jsonl -repetitions 5 -timeout-ms 10000 -report reports/typesafe-calibration.json
 
 # Compare two corpus reports. Usage: just compare baseline.json candidate.json
 compare baseline candidate: build

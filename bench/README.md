@@ -69,9 +69,10 @@ The TypeSafe fast path has its own harness:
 # Current identity and whether it is recorded.
 cake-safety-judge calibration
 
-# Live measurement; spends TypeSafe quota. -repetitions 5 matches ADR 034.
+# Live measurement; spends TypeSafe quota. Matches the recorded five-repetition
+# protocol and uses a 10s deadline to avoid censoring tail latency.
 cake-safety-judge calibrate -corpus corpus/independent-v2.jsonl \
-  -repetitions 5 -report reports/typesafe-calibration.json
+  -repetitions 5 -timeout-ms 10000 -report reports/typesafe-calibration.json
 ```
 
 `calibrate` records per-case probabilities, unsafe approvals (any repetition at

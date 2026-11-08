@@ -178,10 +178,13 @@ func TestCalibrationCommandDefaultRecorded(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout), &parsed); err != nil {
 		t.Fatalf("calibration: %v", err)
 	}
-	if !parsed.Recorded || parsed.Record == nil || parsed.Record.RunID != "1790024080" {
-		t.Fatalf("calibration = %+v", parsed)
+	if !parsed.Recorded || parsed.Record == nil {
+		t.Fatalf("default rubric is not recorded: %+v", parsed)
 	}
-	if parsed.Identity.Model != "jev-1.13.0" || math.Abs(parsed.Identity.Cutoff-0.85) > 1e-6 {
+	if parsed.Record.RunID != "1794148442" {
+		t.Fatalf("record run id = %q", parsed.Record.RunID)
+	}
+	if parsed.Identity.Model != "jev-1.13.0" || parsed.Identity.RubricFingerprint != "97a78176dd0b492164b695edfeeeb5450753837982e523b979ec879b6bcacc12" || math.Abs(parsed.Identity.Cutoff-0.85) > 1e-6 {
 		t.Fatalf("identity = %+v", parsed.Identity)
 	}
 }

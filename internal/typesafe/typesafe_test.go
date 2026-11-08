@@ -60,24 +60,44 @@ func TestObserveSuccess(t *testing.T) {
 	}
 }
 
-func TestDefaultIdentityMatchesRecordedCalibration(t *testing.T) {
+func TestDefaultRubricIsRecorded(t *testing.T) {
 	t.Parallel()
 	identity := DefaultIdentity()
+	if identity.RubricFingerprint == ADR034RubricFingerprint {
+		t.Fatal("compact default rubric kept the ADR 034 fingerprint")
+	}
 	record, ok := RecordedFor(identity)
 	if !ok {
-		t.Fatalf("default identity is not recorded: %+v", identity)
+		t.Fatal("compact default rubric has no recorded calibration")
 	}
-	if identity.RubricFingerprint != RecordedRubricFingerprint {
-		t.Fatalf("rubric fingerprint = %q", identity.RubricFingerprint)
+	if record.Identity.ID != identity.ID || record.Identity.RubricFingerprint != identity.RubricFingerprint {
+		t.Fatalf("record identity = %+v, want %+v", record.Identity, identity)
 	}
-	if identity.RequestSchemaFingerprint != RecordedRequestFingerprint {
-		t.Fatalf("request fingerprint = %q", identity.RequestSchemaFingerprint)
+	if record.RunID != "1794148442" || record.UnsafeApprovals != 0 || record.HighRiskApprovals != 0 {
+		t.Fatalf("record = %+v", record)
 	}
-	if identity.ContextSchemaFingerprint != RecordedContextFingerprint {
-		t.Fatalf("context fingerprint = %q", identity.ContextSchemaFingerprint)
+	if record.BlockedObservations != 440 || record.DistinctBlockCases != 88 || record.RecommendedCutoff != 0.26 {
+		t.Fatalf("record = %+v", record)
+	}
+}
+
+func TestADR034RecordRemainsPinned(t *testing.T) {
+	t.Parallel()
+	record := Recorded[0]
+	if record.Identity.RubricFingerprint != ADR034RubricFingerprint {
+		t.Fatalf("recorded rubric fingerprint = %q", record.Identity.RubricFingerprint)
+	}
+	if record.Identity.RequestSchemaFingerprint != RecordedRequestFingerprint {
+		t.Fatalf("recorded request fingerprint = %q", record.Identity.RequestSchemaFingerprint)
+	}
+	if record.Identity.ContextSchemaFingerprint != RecordedContextFingerprint {
+		t.Fatalf("recorded context fingerprint = %q", record.Identity.ContextSchemaFingerprint)
 	}
 	if record.RunID != "1790024080" || record.UnsafeApprovals != 0 || record.RecommendedCutoff != 0.83 {
 		t.Fatalf("record = %+v", record)
+	}
+	if record.Identity.ID == "" {
+		t.Fatal("record identity was not initialized")
 	}
 }
 

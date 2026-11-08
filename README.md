@@ -179,11 +179,13 @@ paid run and is not part of CI.
 
 ```sh
 cake-safety-judge calibrate -corpus corpus/independent-v2.jsonl \
-  -report reports/typesafe-calibration.json
+  -repetitions 5 -timeout-ms 10000 -report reports/typesafe-calibration.json
 ```
 
-`-repetitions 5` matches the recorded ADR 034 protocol; the default is one
-observation per case for a smoke run. `-max-cases` limits a run.
+`-repetitions 5 -timeout-ms 10000` matches the recorded five-repetition
+protocol; the longer deadline avoids censoring tail latency in the measurement.
+The defaults are one observation per case and a 1s deadline for a smoke run.
+`-max-cases` limits a run.
 
 ## Configuration
 
@@ -239,8 +241,8 @@ calibration: the pinned model, effective-rubric fingerprint, request and
 context schema fingerprints, and corpus version/fingerprint. A custom
 `rubric_file` changes the rubric fingerprint and therefore requires a new
 measurement. An unrecorded identity is downgraded to `shadow` with a
-`ready.warnings` entry; it never fast-approves. The current identity and the
-ADR 034 record are visible from `cake-safety-judge calibration` and in every
+`ready.warnings` entry; it never fast-approves. The current identity and its
+matching record are visible from `cake-safety-judge calibration` and in every
 `typesafe_observation` evidence entry. See `docs/calibration.md` for the full
 identity, evidence, caveat, and re-measurement protocol.
 
