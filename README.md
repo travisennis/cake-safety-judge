@@ -1,6 +1,6 @@
 # cake-safety-judge
 
-The reference external gate for [Cake](../cake)'s `cake-gate/1` protocol. It is a
+The reference external gate for [Cake](https://github.com/travisennis/cake)'s `cake-gate/1` protocol. It is a
 standalone Go binary that owns the command-safety policy Cake used to run
 in-process: the rubric, the model call, strict verdict parsing, bounded
 recovery, the stable verdict-code vocabulary, and the optional TypeSafe
