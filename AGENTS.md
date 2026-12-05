@@ -1,7 +1,8 @@
 # AGENTS.md
 
-Guidance for agents working in this repository. Read `README.md` first for
-behavior and configuration; this file covers conventions and invariants.
+Guidance for agents working in this repository. Read `README.md` first for the
+front door and configuration; `docs/cli.md` for commands, flags, and exit
+codes; this file for conventions and invariants.
 
 ## What this is
 
@@ -33,6 +34,10 @@ subdirectory.
 - `corpus/` — frozen Cake-derived corpora plus gate-owned egress coverage.
 - `tests/fixtures/` — checked-in schema fixtures.
 - `docs/cake-gate-1.schema.json` — checked-in contract schema.
+- `docs/cli.md` — command flags, examples, outputs, and exit codes.
+- `docs/protocol.md` — implementer's view of the `cake-gate/1` contract.
+- `docs/calibration.md`, `docs/egress-coverage.md` — TypeSafe identity and
+  caveats, and the egress coverage audit.
 - `bin/install`, `bin/doctor` — install and discovery checks.
 
 ## Commands
@@ -96,7 +101,8 @@ just doctor
 - `ahm` owns the task store for this repository (`.ahm/config.json` points at
   the home store). Create or select a task before implementation work.
 - Use Conventional Commits; run `just hooks` once per clone to enforce the
-  format. Keep the README and `docs/protocol.md` current with behavior changes.
+  format. Keep the README, `docs/cli.md`, and `docs/protocol.md` current with
+  behavior changes.
 - Run `just ci` before calling a change complete. Report exactly which checks
   ran; do not claim a live or paid run that did not happen.
 - Do not pass `--model`, `--profile`, or `--reasoning-effort` to Cake, and do
